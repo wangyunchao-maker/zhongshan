@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>规格查询 · 英寸换算 · 相似推荐</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+            padding: 3rem;
+            border: 1px solid #e2e8f0;
+            animation: fadeIn 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa, #93c5fd);
+            border-radius: 24px 24px 0 0;
+        }
+        .input-container {
+            animation: slideIn 0.4s ease-out 0.2s both;
+        }
+        .action-bar {
+            animation: slideIn 0.4s ease-out 0.4s both;
+        }
+        .result-section,
+        .similar-section {
+            animation: slideIn 0.4s ease-out;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+            position: relative;
+            z-index: 1;
+        }
+        .badge {
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 0.8rem;
+            padding: 0.3rem 1rem;
+            border-radius: 9999px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .badge:hover {
+            background: #bfdbfe;
+            transform: translateY(-1px);
+        }
+        .sub {
+            color: #475569;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem 1.2rem;
+            background: #f8fafc;
+            border-radius: 0 8px 8px 0;
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+            font-size: 0.95rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .sub:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transform: translateX(2px);
+        }
+        /* 输入区域：规格列表在前，单价和材质上下分布 */
+        .input-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+            align-items: stretch;
+        }
+        .spec-box {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .spec-box textarea {
+            flex: 1;
+            min-height: 140px;
+        }
+        .side-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: 100%;
+        }
+        .material-box,
+        .price-box {
+            display: flex;
+            flex-direction: column;
+        }
+        .material-box select,
+        .price-box input {
+            flex: 1;
+        }
+        .spec-box {
+            min-width: 300px;
+        }
+        .material-box,
+        .price-box {
+            min-width: 200px;
+        }
+        @media (max-width: 768px) {
+            .input-container {
+                grid-template-columns: 1fr;
+            }
+            .side-inputs {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .material-box,
+            .price-box {
+                flex: 1 1 150px;
+            }
+        }
+        .material-box label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #334155;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            display: block;
+            letter-spacing: 0.05em;
+        }
+        .material-box select {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1.2rem center;
+            background-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .material-box select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            background: #f8faff;
+            transform: translateY(-1px);
+        }
+        .material-box select:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+        }
+        .spec-box {
+            flex: 2 1 300px;
+        }
+        .spec-box label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #334155;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            display: block;
+            letter-spacing: 0.05em;
+        }
+        .spec-box textarea {
+            width: 100%;
+            padding: 1rem 1.4rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            background: white;
+            max-height: 120px; /* 限制高度，出现滚动条 */
+            overflow-y: auto;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .spec-box textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            background: #f8fafc;
+            transform: translateY(-1px);
+        }
+        .spec-box textarea:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+        }
+        .spec-box textarea::placeholder {
+            color: #94a3b8;
+            font-style: italic;
+        }
+        .spec-box textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        .spec-box textarea::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        .spec-box textarea::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .spec-box textarea::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .price-box label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #334155;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            display: block;
+            letter-spacing: 0.05em;
+        }
+        .price-box input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .price-box input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            background: #f8faff;
+            transform: translateY(-1px);
+        }
+        .price-box input:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+        }
+
+        /* 按钮组 */
+        .action-bar {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .query-btn {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 1rem 2.5rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .query-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+        .query-btn:hover::before {
+            left: 100%;
+        }
+        .query-btn:hover {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+        .query-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+        .copy-btn {
+            background: white;
+            border: 2px solid #1e40af;
+            color: #1e40af;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.9rem 2.5rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .copy-btn:hover {
+            background: #f1f5f9;
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* 结果表格 */
+        .result-section {
+            margin-top: 2.5rem;
+        }
+        .similar-section {
+            margin-top: 2.5rem;
+        }
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        .table-copy-btn {
+            background: white;
+            border: 2px solid #3b82f6;
+            color: #3b82f6;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 0.4rem 1rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .table-copy-btn:hover {
+            background: #f8fafc;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+            transform: translateY(-1px);
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 900px;
+        }
+        th {
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 600;
+            padding: 1rem 0.8rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 2px solid #e2e8f0;
+            text-align: left;
+        }
+        td {
+            padding: 0.9rem 0.8rem;
+            border-bottom: 1px solid #f1f5f9;
+            color: #475569;
+            transition: background-color 0.2s ease;
+            text-align: left;
+        }
+        /* 表格斑马纹 - 偶数行浅灰色背景 */
+        tbody tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        /* 未找到行覆盖斑马纹 */
+        .not-found-row {
+            background: #fff2f0 !important;
+        }
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+        .not-found-row {
+            background: #fff2f0;
+            color: #b3402b;
+        }
+        .weight-zero {
+            color: #b45309;
+            font-weight: 500;
+        }
+        .material-badge {
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .material-1 { background: #e0f2fe; color: #0369a1; }
+.material-2 { background: #fef3c7; color: #92400e; }
+.material-3 { background: #dcfce7; color: #166534; }
+.material-4 { background: #f0abfc; color: #86198f; }
+
+        /* 相似规格表格单独样式（可以稍小） */
+        .similar-section {
+            margin-top: 1.5rem;
+        }
+        .similar-table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .similar-table {
+            min-width: 1000px;
+        }
+        .similar-table th {
+            background: #f8fafc;
+            padding: 0.8rem;
+            border-bottom: 2px solid #e2e8f0;
+            text-align: left;
+        }
+        .similar-table td {
+            text-align: left;
+        }
+
+        .footer-note {
+            margin-top: 2rem;
+            text-align: center;
+            color: #7f9eb8;
+            font-size: 0.85rem;
+        }
+        
+        /* 反馈按钮 */
+        .feedback-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(59, 130, 246, 0.3);
+        }
+        .feedback-btn:hover {
+            background: #2563eb;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+        
+        /* 模态框 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            max-width: 500px;
+            width: 90%;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+        .modal-content h3 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            color: #334155;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        /* 反馈文本框 */
+        #feedbackContent {
+            width: 100%;
+            min-height: 100px;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            resize: vertical;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        #feedbackContent:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* 图片上传区域 */
+        .image-upload-area {
+            border: 2px dashed #e2e8f0;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        .image-upload-area:hover {
+            border-color: #3b82f6;
+            background: #f1f5f9;
+        }
+        .image-upload-area p {
+            margin: 0.5rem 0;
+            color: #64748b;
+        }
+        
+        /* 图片预览 */
+        .image-preview {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .image-preview img {
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        /* 模态框按钮 */
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+        .cancel-btn {
+            background: white;
+            color: #64748b;
+            border: 2px solid #e2e8f0;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .cancel-btn:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        .submit-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .submit-btn:hover {
+            background: #2563eb;
+        }
+        .submit-btn:disabled {
+            background: #93c5fd;
+            cursor: not-allowed;
+        }
+        
+        /* 管理员入口 */
+        .admin-entry {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+        .admin-entry:hover {
+            background: #2563eb;
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.5);
+        }
+        
+        /* 管理员面板 */
+        .admin-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* 标签切换 */
+        .admin-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #64748b;
+        }
+        .tab-btn:hover {
+            background: #f1f5f9;
+            color: #334155;
+        }
+        .tab-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        /* 登录输入框 */
+        #loginEmail, #loginPassword {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        #loginEmail:focus, #loginPassword:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* 反馈项 */
+        .feedback-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            background: #f8fafc;
+        }
+        .feedback-item img {
+            border-radius: 4px;
+        }
+        .feedback-item small {
+            color: #94a3b8;
+            margin-top: 0.5rem;
+            display: block;
+        }
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+        
+        /* 规格表格 */
+        .specs-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 800px;
+        }
+        .specs-table th {
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 600;
+            padding: 1rem 0.8rem;
+            border-bottom: 2px solid #e2e8f0;
+            text-align: left;
+        }
+        .specs-table td {
+            padding: 0.9rem 0.8rem;
+            border-bottom: 1px solid #f1f5f9;
+            color: #475569;
+            text-align: left;
+        }
+        .specs-table tr:hover td {
+            background-color: #f8fafc;
+        }
+        
+        /* 编辑按钮 */
+        .edit-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 0.5rem;
+        }
+        .edit-btn:hover {
+            background: #2563eb;
+        }
+        
+        /* 规格编辑模态框输入框 */
+        #specField, #lengthField, #widthField, #heightField, #weightField, #materialField {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        #specField:focus, #lengthField:focus, #widthField:focus, #heightField:focus, #weightField:focus, #materialField:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 style="display: flex; justify-content: space-between;">
+        中山地毯——尺码助手
+        <button class="feedback-btn" id="feedbackBtn"><span>💬</span> 反馈</button>
+    </h1>
+    <div class="sub">
+        选择材质，输入多个规格（每行一个）和单价，查询对应长宽高克重，自动换算英寸尺码。<br>
+        点击复制按钮可一键复制表格内容。未找到的规格将在下方展示相似规格表格。<br>
+        地毯样机，小工具可联系萝卜头——QQ:404336413
+    </div>
+
+    <!-- 输入行：规格列表在前，单价和材质上下分布 -->
+    <div class="input-container">
+        <div class="spec-box">
+            <label>规格列表 (一行一个)</label>
+            <textarea id="specInput" rows="4" placeholder="例如：50*100&#10;60*90&#10;180*270"></textarea>
+        </div>
+        <div class="side-inputs">
+            <div class="material-box">
+                <label>材质</label>
+                <select id="materialSelect">
+                    <option value="1">天鹅绒&流苏款</option>
+                    <option value="2">海绵底</option>
+                    <option value="3">桌布</option>
+                    <option value="4">钻石绒</option>
+                </select>
+            </div>
+            <div class="price-box">
+                <label>单价 (元/㎡)</label>
+                <input type="number" id="priceInput" value="45.00" step="0.01" min="0">
+            </div>
+        </div>
+    </div>
+
+    <!-- 按钮组 -->
+    <div class="action-bar">
+        <button class="query-btn" id="queryBtn"><span>🔍</span> 查询</button>
+    </div>
+
+    <!-- 查询结果表格 -->
+    <div class="result-section" style="display: none;">
+        <div class="section-title">
+            查询结果
+            <button class="table-copy-btn" id="copyResultBtn" data-table="查询结果"><span>📋</span> 复制</button>
+        </div>
+        <div class="table-wrapper">
+            <table id="resultTable">
+                <thead>
+                    <tr>
+                        <th style="width: 160px;">尺码 (in/cm)</th>
+                        <th style="width: 90px;">规格</th>
+                        <th style="width: 70px;">长度(cm)</th>
+                        <th style="width: 70px;">宽度(cm)</th>
+                        <th style="width: 70px;">高度(cm)</th>
+                        <th style="width: 70px;">克重(g)</th>
+                        <th style="width: 90px;">材质</th>
+                        <th style="width: 90px;">金额(元)</th>
+                    </tr>
+                </thead>
+                <tbody id="resultBody">
+                    <!-- 结果将通过JavaScript动态添加 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 相似规格表格 -->
+    <div class="similar-section" style="display: none;">
+        <div class="section-title">
+            相似规格
+            <button class="table-copy-btn" id="copySimilarBtn" data-table="相似规格"><span>📋</span> 复制</button>
+        </div>
+        <div class="similar-table-wrapper">
+            <table class="similar-table">
+                <thead>
+                    <tr>
+                        <th style="width: 160px;">尺码 (in/cm)</th>
+                        <th style="width: 90px;">规格</th>
+                        <th style="width: 70px;">长度(cm)</th>
+                        <th style="width: 70px;">宽度(cm)</th>
+                        <th style="width: 70px;">高度(cm)</th>
+                        <th style="width: 70px;">克重(g)</th>
+                        <th style="width: 90px;">材质</th>
+                        <th style="width: 90px;">金额(元)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 结果将通过JavaScript动态添加 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 管理员面板 -->
+    <div class="admin-panel" id="adminPanel" style="display: none; margin-top: 3rem; border-top: 2px solid #3b82f6; padding-top: 2rem;">
+        <div class="admin-tabs">
+            <button class="tab-btn active" data-tab="feedback">反馈管理</button>
+            <button class="tab-btn" data-tab="specs">规格管理</button>
+        </div>
+        <!-- 反馈管理标签 -->
+        <div class="tab-content" id="feedbackTab">
+            <div style="display: flex; justify-content: space-between;">
+                <h3>反馈列表</h3>
+                <button class="copy-btn" id="refreshFeedback">刷新</button>
+            </div>
+            <div id="feedbackList" style="max-height: 400px; overflow-y: auto;"></div>
+        </div>
+        <!-- 规格管理标签 -->
+        <div class="tab-content" id="specsTab" style="display: none;">
+            <div style="display: flex; justify-content: space-between;">
+                <h3>规格列表</h3>
+                <button class="copy-btn" id="addSpecBtn">+ 新增规格</button>
+            </div>
+            <div id="specsTableContainer"></div>
+        </div>
+
+        <!-- 规格编辑模态框 -->
+        <div class="modal" id="specModal">
+            <div class="modal-content" style="max-width: 550px;">
+                <h3 id="specModalTitle">新增规格</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <input type="text" id="specField" placeholder="规格 50*100">
+                    <select id="materialField">
+                        <option value="1">天鹅绒&流苏款</option>
+                        <option value="2">海绵底</option>
+                        <option value="3">桌布</option>
+                        <option value="4">钻石绒</option>
+                    </select>
+                    <input type="number" id="lengthField" placeholder="长度" step="0.1">
+                    <input type="number" id="widthField" placeholder="宽度" step="0.1">
+                    <input type="number" id="heightField" placeholder="高度" step="0.1">
+                    <input type="number" id="weightField" placeholder="克重" step="1">
+                </div>
+                <div class="modal-actions">
+                    <button class="cancel-btn" id="cancelSpecModal">取消</button>
+                    <button class="submit-btn" id="saveSpecBtn">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 反馈模态框 -->
+    <div class="modal" id="feedbackModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3>提交反馈</h3>
+            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1rem;">欢迎提交 Temu 平台测量参考数据，提交时请尽量补充完整 规格、材质、体积、重量 等相关信息，同时可附上相关截图，以便我们更准确地更新数据。</p>
+            <textarea id="feedbackContent" placeholder="请输入规格或包装信息..."></textarea>
+            <div class="image-upload-area" id="dropArea">
+                <p>📸 点击此处或拖拽图片上传</p>
+                <p style="font-size:0.8rem;">你也可以直接粘贴截图 (Ctrl+V)</p>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            </div>
+            <div class="image-preview" id="imagePreview"></div>
+            <div class="modal-actions">
+                <button class="cancel-btn" id="cancelFeedback">取消</button>
+                <button class="submit-btn" id="submitFeedback">提交</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 管理员登录入口（固定右下角） -->
+<div class="admin-entry" id="adminEntry">
+    <span style="font-size: 24px;">🔒</span>
+</div>
+
+<!-- 登录模态框 -->
+<div class="modal" id="loginModal">
+    <div class="modal-content" style="max-width: 400px;">
+        <h3>管理员登录</h3>
+        <input type="email" id="loginEmail" placeholder="邮箱">
+        <input type="password" id="loginPassword" placeholder="密码">
+        <div class="modal-actions">
+            <button class="cancel-btn" id="cancelLogin">取消</button>
+            <button class="submit-btn" id="submitLogin">登录</button>
+        </div>
+    </div>
+</div>
+
+<!-- 模拟交互脚本 -->
+<!-- Supabase Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+    (function() {
+        // Supabase 配置
+        const supabaseUrl = 'https://amuiobyqlfgjzsmjyuiw.supabase.co';
+        const supabaseKey = 'sb_publishable_jbkbX985OZ-yYTJZ_V94oA_kLpFjibN';
+        const { createClient } = supabase;
+        const supabaseClient = createClient(supabaseUrl, supabaseKey);
+        const TABLE_NAME = 'aaaaa';
+        
+        // 材质映射
+        const materialMap = { 1: '天鹅绒&流苏款', 2: '海绵底', 3: '桌布', 4: '钻石绒' };
+        
+        // 材质样式映射
+        const materialClassMap = { 1: 'material-1', 2: 'material-2', 3: 'material-3', 4: 'material-4' };
+        
+        // 内存数据缓存
+        let specsData = [];
+        
+        // 初始化数据
+        async function initData() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from(TABLE_NAME)
+                    .select('*');
+                
+                if (error) {
+                    console.error('获取数据失败:', error);
+                    return;
+                }
+                
+                specsData = data;
+                console.log('数据加载成功，共', specsData.length, '条记录');
+                console.log('数据加载成功，共', specsData.length, '条记录，第一条:', specsData[0]);
+            } catch (error) {
+                console.error('初始化数据失败:', error);
+            }
+        }
+        
+        // 反馈相关变量
+        let uploadedFile = null;
+
+        // 打开反馈模态框
+        document.getElementById('feedbackBtn').addEventListener('click', () => {
+            document.getElementById('feedbackModal').classList.add('active');
+        });
+
+        document.getElementById('cancelFeedback').addEventListener('click', () => {
+            document.getElementById('feedbackModal').classList.remove('active');
+            document.getElementById('feedbackContent').value = '';
+            document.getElementById('imagePreview').innerHTML = '';
+            uploadedFile = null;
+        });
+
+        // 图片上传处理（拖拽、点击、粘贴）
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        dropArea.addEventListener('click', () => fileInput.click());
+        dropArea.addEventListener('dragover', e => e.preventDefault());
+        dropArea.addEventListener('drop', e => {
+            e.preventDefault();
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) handleFile(fileInput.files[0]);
+        });
+        document.addEventListener('paste', e => {
+            if (!document.getElementById('feedbackModal').classList.contains('active')) return;
+            const items = e.clipboardData?.items;
+            for (let item of items) {
+                if (item.type.startsWith('image/')) {
+                    handleFile(item.getAsFile());
+                    break;
+                }
+            }
+        });
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) return alert('请上传图片文件');
+            uploadedFile = file;
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById('imagePreview').innerHTML = `<img src="${e.target.result}" style="max-width:100px;">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 提交反馈
+        document.getElementById('submitFeedback').addEventListener('click', async () => {
+            const content = document.getElementById('feedbackContent').value.trim();
+            if (!content && !uploadedFile) return alert('请输入内容或上传图片');
+            const btn = document.getElementById('submitFeedback');
+            btn.disabled = true; btn.textContent = '提交中...';
+            try {
+                let imageUrl = null;
+                if (uploadedFile) {
+                    const fileName = `feedback/${Date.now()}_${uploadedFile.name}`;
+                    const { error: uploadError } = await supabaseClient.storage
+                        .from('feedback-images')
+                        .upload(fileName, uploadedFile);
+                    if (uploadError) throw uploadError;
+                    const { data: urlData } = supabaseClient.storage
+                        .from('feedback-images')
+                        .getPublicUrl(fileName);
+                    imageUrl = urlData.publicUrl;
+                }
+                const { error } = await supabaseClient.from('feedback').insert([{ content, image_url: imageUrl }]);
+                if (error) throw error;
+                alert('反馈提交成功！');
+                document.getElementById('cancelFeedback').click();
+            } catch (err) {
+                alert('提交失败：' + err.message);
+            } finally {
+                btn.disabled = false; btn.textContent = '提交';
+            }
+        });
+        
+        // 登录相关变量
+        let currentUser = null;
+        let currentSpecId = null;
+
+        // 检查登录状态
+        supabaseClient.auth.getSession().then(({ data }) => {
+            if (data.session) {
+                currentUser = data.session.user;
+                document.getElementById('adminEntry').innerHTML = '<span>🔓</span>';
+                document.getElementById('adminPanel').style.display = 'block';
+                loadFeedback();
+            }
+        });
+
+        // 打开登录框
+        document.getElementById('adminEntry').addEventListener('click', () => {
+            if (currentUser) {
+                // 已登录，退出
+                supabaseClient.auth.signOut();
+                currentUser = null;
+                document.getElementById('adminEntry').innerHTML = '<span>🔒</span>';
+                document.getElementById('adminPanel').style.display = 'none';
+            } else {
+                document.getElementById('loginModal').classList.add('active');
+            }
+        });
+
+        document.getElementById('cancelLogin').addEventListener('click', () => {
+            document.getElementById('loginModal').classList.remove('active');
+        });
+
+        document.getElementById('submitLogin').addEventListener('click', async () => {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            if (!email || !password) return alert('请输入邮箱和密码');
+            const btn = document.getElementById('submitLogin');
+            btn.disabled = true; btn.textContent = '登录中...';
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                currentUser = data.user;
+                document.getElementById('loginModal').classList.remove('active');
+                document.getElementById('adminEntry').innerHTML = '<span>🔓</span>';
+                document.getElementById('adminPanel').style.display = 'block';
+                loadFeedback();
+            } catch (err) {
+                alert('登录失败：' + err.message);
+            } finally {
+                btn.disabled = false; btn.textContent = '登录';
+            }
+        });
+
+        // 加载反馈列表
+        async function loadFeedback() {
+            if (!currentUser) return;
+            const { data, error } = await supabaseClient.from('feedback').select('*').order('created_at', { ascending: false });
+            if (error) return alert('加载反馈失败：' + error.message);
+            renderFeedbackList(data);
+        }
+
+        function renderFeedbackList(feedbacks) {
+            const container = document.getElementById('feedbackList');
+            if (!feedbacks.length) return container.innerHTML = '<p>暂无反馈</p>';
+            let html = '';
+            feedbacks.forEach(item => {
+                const date = new Date(item.created_at).toLocaleString();
+                html += `
+                    <div class="feedback-item" data-id="${item.id}">
+                        ${item.image_url ? `<img src="${item.image_url}" style="width:60px; height:60px; object-fit:cover; cursor: pointer;" onclick="window.previewImage('${item.image_url}')">` : ''}
+                        <div style="flex:1">${item.content}<br><small>${date}</small></div>
+                        <button class="delete-btn" onclick="deleteFeedback('${item.id}', '${item.image_url || ''}')">删除</button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+        
+        // 图片预览
+        window.previewImage = function(imageUrl) {
+            // 创建预览容器
+            const previewContainer = document.createElement('div');
+            previewContainer.style.position = 'fixed';
+            previewContainer.style.top = '0';
+            previewContainer.style.left = '0';
+            previewContainer.style.width = '100%';
+            previewContainer.style.height = '100%';
+            previewContainer.style.background = 'rgba(0, 0, 0, 0.9)';
+            previewContainer.style.display = 'flex';
+            previewContainer.style.alignItems = 'center';
+            previewContainer.style.justifyContent = 'center';
+            previewContainer.style.zIndex = '2000';
+            previewContainer.style.cursor = 'pointer';
+            
+            // 创建图片
+            const img = document.createElement('img');
+            img.src = imageUrl;
+            img.style.maxWidth = '90%';
+            img.style.maxHeight = '90%';
+            img.style.objectFit = 'contain';
+            
+            // 添加到容器
+            previewContainer.appendChild(img);
+            
+            // 点击关闭
+            previewContainer.addEventListener('click', () => {
+                document.body.removeChild(previewContainer);
+            });
+            
+            // 添加到页面
+            document.body.appendChild(previewContainer);
+        }
+
+        // 删除反馈
+        window.deleteFeedback = async function(id, imageUrl) {
+            if (!confirm('确定删除？')) return;
+            try {
+                if (imageUrl) {
+                    const path = imageUrl.split('/').pop(); // 简单处理，实际可能需要完整路径
+                    await supabaseClient.storage.from('feedback-images').remove([`feedback/${path}`]);
+                }
+                await supabaseClient.from('feedback').delete().eq('id', id);
+                loadFeedback();
+            } catch (err) {
+                alert('删除失败：' + err.message);
+            }
+        };
+
+        document.getElementById('refreshFeedback').addEventListener('click', loadFeedback);
+        
+        // 标签切换
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const tab = btn.dataset.tab;
+                document.getElementById('feedbackTab').style.display = tab === 'feedback' ? 'block' : 'none';
+                const specsTab = document.getElementById('specsTab');
+                specsTab.style.display = tab === 'specs' ? 'block' : 'none';
+                if (tab === 'specs' && currentUser) {
+                    console.log('切换到规格管理标签，加载规格数据');
+                    loadSpecs();
+                }
+            });
+        });
+        
+        // 加载规格列表
+        async function loadSpecs() {
+            if (!currentUser) return;
+            const { data, error } = await supabaseClient.from(TABLE_NAME).select('*').order('spec');
+            if (error) return alert('加载规格失败：' + error.message);
+            specsData = data; // 更新缓存
+            renderSpecsTable(data);
+        }
+
+        function renderSpecsTable(specs) {
+            let html = `<table class="specs-table"><thead><tr>
+                <th>规格</th><th>材质</th><th>长度</th><th>宽度</th><th>高度</th><th>克重</th><th>体积</th><th>操作</th>
+            </tr></thead><tbody>`;
+            specs.forEach(item => {
+                const volume = (item.length * item.width * item.height).toFixed(0);
+                html += `<tr>
+                    <td>${item.spec}</td>
+                    <td><span class="material-badge material-${item.material}">${materialMap[item.material]}</span></td>
+                    <td>${item.length}</td>
+                    <td>${item.width}</td>
+                    <td>${item.height}</td>
+                    <td>${item.weight}</td>
+                    <td>${volume}</td>
+                    <td> 
+                        <button class="edit-btn" onclick="editSpec('${item.id}')">编辑</button>
+                        <button class="delete-btn" onclick="deleteSpec('${item.id}')">删除</button>
+                    </td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            document.getElementById('specsTableContainer').innerHTML = html;
+        }
+
+        // 新增
+        document.getElementById('addSpecBtn').addEventListener('click', () => {
+            currentSpecId = null;
+            document.getElementById('specModalTitle').textContent = '新增规格';
+            ['specField','materialField','lengthField','widthField','heightField','weightField'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('materialField').value = '1';
+            document.getElementById('specModal').classList.add('active');
+        });
+
+        // 编辑
+        window.editSpec = function(id) {
+            const spec = specsData.find(s => s.id == id);
+            if (!spec) return;
+            currentSpecId = id;
+            document.getElementById('specModalTitle').textContent = '编辑规格';
+            document.getElementById('specField').value = spec.spec;
+            document.getElementById('materialField').value = spec.material;
+            document.getElementById('lengthField').value = spec.length;
+            document.getElementById('widthField').value = spec.width;
+            document.getElementById('heightField').value = spec.height;
+            document.getElementById('weightField').value = spec.weight;
+            document.getElementById('specModal').classList.add('active');
+        };
+
+        // 删除
+        window.deleteSpec = async function(id) {
+            if (!confirm('确定删除？')) return;
+            const { error } = await supabaseClient.from(TABLE_NAME).delete().eq('id', id);
+            if (error) alert('删除失败：' + error.message);
+            else loadSpecs();
+        };
+
+        // 保存
+        document.getElementById('saveSpecBtn').addEventListener('click', async () => {
+            const spec = document.getElementById('specField').value.trim();
+            const material = document.getElementById('materialField').value;
+            const length = parseFloat(document.getElementById('lengthField').value);
+            const width = parseFloat(document.getElementById('widthField').value);
+            const height = parseFloat(document.getElementById('heightField').value);
+            const weight = parseInt(document.getElementById('weightField').value);
+            if (!spec || isNaN(length) || isNaN(width) || isNaN(height) || isNaN(weight)) {
+                return alert('请完整填写所有字段');
+            }
+            const data = { spec, material, length, width, height, weight };
+            try {
+                if (currentSpecId) {
+                    await supabaseClient.from(TABLE_NAME).update(data).eq('id', currentSpecId);
+                } else {
+                    await supabaseClient.from(TABLE_NAME).insert([data]);
+                }
+                document.getElementById('specModal').classList.remove('active');
+                loadSpecs();
+            } catch (err) {
+                alert('保存失败：' + err.message);
+            }
+        });
+
+        document.getElementById('cancelSpecModal').addEventListener('click', () => {
+            document.getElementById('specModal').classList.remove('active');
+        });
+        
+        // 英寸换算
+        function cmToInch(cm) {
+            return (cm / 2.54).toFixed(1);
+        }
+        
+        // 面积计算
+        function calculateArea(width, height) {
+            return ((width * height) / 10000).toFixed(2);
+        }
+        
+        // 解析规格字符串
+        function parseSpec(spec) {
+            const parts = spec.trim().split('*');
+            if (parts.length === 2) {
+                return {
+                    width: parseFloat(parts[0]),
+                    height: parseFloat(parts[1])
+                };
+            }
+            return null;
+        }
+        
+        // 查找规格
+        function findSpec(spec, material) {
+            const materialNum = parseInt(material);
+            return specsData.find(item => 
+                item.spec.trim() === spec.trim() && Number(item.material) === materialNum
+            );
+        }
+        
+        // 查找相似规格
+        function findSimilarSpecs(spec, material, limit = 3) {
+            const parsedSpec = parseSpec(spec);
+            if (!parsedSpec) return [];
+            
+            return specsData
+                .filter(item => Number(item.material) === parseInt(material))
+                .map(item => {
+                    const itemSpec = parseSpec(item.spec);
+                    if (!itemSpec) return null;
+                    
+                    const difference = Math.abs(parsedSpec.width - itemSpec.width) + 
+                                     Math.abs(parsedSpec.height - itemSpec.height);
+                    
+                    return {
+                        ...item,
+                        difference
+                    };
+                })
+                .filter(item => item !== null)
+                .sort((a, b) => a.difference - b.difference)
+                .slice(0, limit);
+        }
+        
+        // 渲染结果表格
+        function renderResultTable(specs, material) {
+            const resultBody = document.getElementById('resultBody');
+            resultBody.innerHTML = '';
+            
+            const notFoundSpecs = [];
+            
+            specs.forEach(spec => {
+                const specData = findSpec(spec, material);
+                const parsedSpec = parseSpec(spec);
+                
+                const row = document.createElement('tr');
+                
+                if (!specData) {
+                    row.classList.add('not-found-row');
+                    notFoundSpecs.push(spec);
+                }
+                
+                // 尺码 (in/cm)
+                const inchWidth = parsedSpec ? cmToInch(parsedSpec.width) : '-';
+                const inchHeight = parsedSpec ? cmToInch(parsedSpec.height) : '-';
+                const sizeCell = document.createElement('td');
+                sizeCell.textContent = `${inchWidth}*${inchHeight}in / ${spec}cm`;
+                row.appendChild(sizeCell);
+                
+                // 规格
+                const specCell = document.createElement('td');
+                specCell.innerHTML = `<strong>${spec}${!specData ? ' (未找到)' : ''}</strong>`;
+                row.appendChild(specCell);
+                
+                // 长度(cm)
+                const lengthCell = document.createElement('td');
+                lengthCell.textContent = specData ? specData.length : '-';
+                row.appendChild(lengthCell);
+                
+                // 宽度(cm)
+                const widthCell = document.createElement('td');
+                widthCell.textContent = specData ? specData.width : '-';
+                row.appendChild(widthCell);
+                
+                // 高度(cm)
+                const heightCell = document.createElement('td');
+                heightCell.textContent = specData ? specData.height : '-';
+                row.appendChild(heightCell);
+                
+                // 克重(g)
+                const weightCell = document.createElement('td');
+                if (specData) {
+                    if (specData.weight === 0) {
+                        weightCell.innerHTML = '<span class="weight-zero">0 (空)</span>';
+                    } else {
+                        weightCell.textContent = specData.weight;
+                    }
+                } else {
+                    weightCell.textContent = '-';
+                }
+                row.appendChild(weightCell);
+                
+                // 材质
+                const materialCell = document.createElement('td');
+                if (specData) {
+                    const materialName = materialMap[specData.material] || '-';
+                    const materialClass = materialClassMap[specData.material] || '';
+                    materialCell.innerHTML = `<span class="material-badge ${materialClass}">${materialName}</span>`;
+                } else {
+                    materialCell.textContent = '-';
+                }
+                row.appendChild(materialCell);
+                
+                // 金额(元)
+                const priceCell = document.createElement('td');
+                const unitPrice = parseFloat(document.getElementById('priceInput').value) || 0;
+                if (parsedSpec) {
+                    const area = parseFloat(calculateArea(parsedSpec.width, parsedSpec.height));
+                    const amount = area * unitPrice;
+                    priceCell.textContent = amount.toFixed(2);
+                } else {
+                    priceCell.textContent = '-';
+                }
+                row.appendChild(priceCell);
+                
+                resultBody.appendChild(row);
+            });
+            
+            return notFoundSpecs;
+        }
+        
+        // 渲染相似规格表格
+        function renderSimilarSpecs(notFoundSpecs, material) {
+            const similarSection = document.querySelector('.similar-section');
+            const similarBody = document.querySelector('.similar-table tbody');
+            
+            if (notFoundSpecs.length === 0) {
+                similarSection.style.display = 'none';
+                return;
+            }
+            
+            similarBody.innerHTML = '';
+            
+            notFoundSpecs.forEach(spec => {
+                const similarSpecs = findSimilarSpecs(spec, material);
+                
+                if (similarSpecs.length > 0) {
+                    // 添加规格标题
+                    const titleRow = document.createElement('tr');
+                    const titleCell = document.createElement('td');
+                    titleCell.colSpan = 8;
+                    titleCell.style.fontWeight = '600';
+                    titleCell.style.background = '#f1f5f9';
+                    titleCell.style.padding = '0.5rem 0.8rem';
+                    titleCell.textContent = `基于 ${spec}`;
+                    titleRow.appendChild(titleCell);
+                    similarBody.appendChild(titleRow);
+                    
+                    // 添加相似规格行
+                    similarSpecs.forEach(item => {
+                        const row = document.createElement('tr');
+                        
+                        // 尺码 (in/cm)
+                        const parsedSpec = parseSpec(item.spec);
+                        const inchWidth = parsedSpec ? cmToInch(parsedSpec.width) : '-';
+                        const inchHeight = parsedSpec ? cmToInch(parsedSpec.height) : '-';
+                        const sizeCell = document.createElement('td');
+                        sizeCell.textContent = `${inchWidth}*${inchHeight}in / ${item.spec}cm`;
+                        row.appendChild(sizeCell);
+                        
+                        // 规格
+                        const specCell = document.createElement('td');
+                        specCell.innerHTML = `<strong>${item.spec}</strong>`;
+                        row.appendChild(specCell);
+                        
+                        // 长度(cm)
+                        const lengthCell = document.createElement('td');
+                        lengthCell.textContent = item.length;
+                        row.appendChild(lengthCell);
+                        
+                        // 宽度(cm)
+                        const widthCell = document.createElement('td');
+                        widthCell.textContent = item.width;
+                        row.appendChild(widthCell);
+                        
+                        // 高度(cm)
+                        const heightCell = document.createElement('td');
+                        heightCell.textContent = item.height;
+                        row.appendChild(heightCell);
+                        
+                        // 克重(g)
+                        const weightCell = document.createElement('td');
+                        if (item.weight === 0) {
+                            weightCell.innerHTML = '<span class="weight-zero">0 (空)</span>';
+                        } else {
+                            weightCell.textContent = item.weight;
+                        }
+                        row.appendChild(weightCell);
+                        
+                        // 材质
+                        const materialCell = document.createElement('td');
+                        const materialName = materialMap[item.material] || '-';
+                        const materialClass = materialClassMap[item.material] || '';
+                        materialCell.innerHTML = `<span class="material-badge ${materialClass}">${materialName}</span>`;
+                        row.appendChild(materialCell);
+                        
+                        // 金额(元)
+                        const priceCell = document.createElement('td');
+                        const unitPrice = parseFloat(document.getElementById('priceInput').value) || 0;
+                        if (parsedSpec) {
+                            const area = parseFloat(calculateArea(parsedSpec.width, parsedSpec.height));
+                            const amount = area * unitPrice;
+                            priceCell.textContent = amount.toFixed(2);
+                        } else {
+                            priceCell.textContent = '-';
+                        }
+                        row.appendChild(priceCell);
+                        
+                        // 添加点击事件
+                        row.addEventListener('click', function() {
+                            const specInput = document.getElementById('specInput');
+                            specInput.value += '\n' + item.spec;
+                            alert(`已将规格 ${item.spec} 添加到输入框`);
+                        });
+                        
+                        similarBody.appendChild(row);
+                    });
+                }
+            });
+            
+            similarSection.style.display = 'block';
+        }
+        
+        // 复制表格内容
+        function copyTableContent(tableId) {
+            const table = document.getElementById(tableId);
+            if (!table) return;
+            
+            let content = '';
+            
+            // 复制表头
+            const headers = table.querySelectorAll('th');
+            headers.forEach((header, index) => {
+                content += header.textContent;
+                if (index < headers.length - 1) content += '\t';
+            });
+            content += '\n';
+            
+            // 复制数据行
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                cells.forEach((cell, index) => {
+                    content += cell.textContent.trim();
+                    if (index < cells.length - 1) content += '\t';
+                });
+                content += '\n';
+            });
+            
+            navigator.clipboard.writeText(content).then(function() {
+                alert('复制成功！表格内容已复制到剪贴板。');
+            }).catch(function() {
+                alert('复制失败，请手动复制。');
+            });
+        }
+        
+        // 查询按钮功能
+        document.getElementById('queryBtn').addEventListener('click', async function() {
+            const material = document.getElementById('materialSelect').value;
+            const specInput = document.getElementById('specInput').value;
+            const specs = specInput.split('\n').filter(spec => spec.trim() !== '');
+            console.log('查询按钮点击，当前材质:', material, '规格列表:', specs);
+            
+            if (specs.length === 0) {
+                alert('请输入规格列表');
+                return;
+            }
+            
+            // 显示结果表格
+            document.querySelector('.result-section').style.display = 'block';
+            
+            // 渲染结果
+            const notFoundSpecs = renderResultTable(specs, material);
+            
+            // 渲染相似规格
+            renderSimilarSpecs(notFoundSpecs, material);
+        });
+
+        // 表格复制功能
+        document.getElementById('copyResultBtn').addEventListener('click', function() {
+            copyTableContent('resultTable');
+        });
+
+        document.getElementById('copySimilarBtn').addEventListener('click', function() {
+            copyTableContent('similarTable');
+        });
+        
+        // 初始化数据
+        initData();
+    })();
+</script>
+</body>
+</html>
